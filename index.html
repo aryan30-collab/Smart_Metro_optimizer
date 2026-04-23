@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMetro Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <header>
+                <div class="logo">
+                    <span class="logo-icon">🚇</span>
+                    <h1>Smart<span class="highlight">Metro</span></h1>
+                </div>
+                <p class="subtitle">Next-Gen Route Optimizer</p>
+            </header>
+
+            <div class="control-panel glass-panel">
+                <div class="input-group">
+                    <label for="source">Source Station</label>
+                    <select id="source">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+
+                <div class="swap-container">
+                    <button id="swap-btn" title="Swap Stations" aria-label="Swap Stations">⇅</button>
+                </div>
+
+                <div class="input-group">
+                    <label for="destination">Destination</label>
+                    <select id="destination">
+                        <!-- Options populated by JS -->
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="mode">Optimization Mode</label>
+                    <select id="mode">
+                        <option value="0">Fastest Route</option>
+                        <option value="1">Min Interchange</option>
+                        <option value="2">Cheapest</option>
+                        <option value="3">Tourist Route</option>
+                        <option value="4">Crowd-Aware</option>
+                        <option value="5">A* Fastest</option>
+                    </select>
+                </div>
+
+                <button id="find-route-btn" class="primary-btn">Find Optimal Route</button>
+            </div>
+
+            <div id="results-panel" class="results-panel glass-panel hidden">
+                <h3>Route Overview</h3>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-icon">⏱️</span>
+                        <div class="stat-details">
+                            <span class="stat-value" id="res-time">0 min</span>
+                            <span class="stat-label">Time</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">💵</span>
+                        <div class="stat-details">
+                            <span class="stat-value" id="res-fare">$0.00</span>
+                            <span class="stat-label">Fare</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">📏</span>
+                        <div class="stat-details">
+                            <span class="stat-value" id="res-dist">0 km</span>
+                            <span class="stat-label">Distance</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-icon">🔄</span>
+                        <div class="stat-details">
+                            <span class="stat-value" id="res-interchanges">0</span>
+                            <span class="stat-label">Interchanges</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Journey Details</h4>
+                <ul id="route-steps" class="route-steps">
+                    <!-- Steps populated by JS -->
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Map Area -->
+        <main class="map-area">
+            <div class="map-controls glass-panel">
+                <button id="zoom-in" title="Zoom In">+</button>
+                <button id="zoom-out" title="Zoom Out">-</button>
+                <button id="reset-view" title="Reset View">⟲</button>
+                <div class="time-control">
+                    <label for="time-of-day">Time:</label>
+                    <select id="time-of-day">
+                        <option value="0">Off-Peak</option>
+                        <option value="1">Peak</option>
+                        <option value="2">Late Night</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="map-container" class="map-container">
+                <canvas id="metro-map"></canvas>
+                <!-- Tooltip for hover -->
+                <div id="station-tooltip" class="tooltip hidden"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
