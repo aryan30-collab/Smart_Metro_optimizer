@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartMetro Web</title>
+    <title>SmartMetro — Route Optimizer</title>
+    <meta name="description" content="SmartMetro: AI-powered metro route optimizer with real-time crowd, fare in INR, and animated map.">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -19,12 +20,11 @@
                 <p class="subtitle">Next-Gen Route Optimizer</p>
             </header>
 
+            <!-- Route Planner Panel -->
             <div class="control-panel glass-panel">
                 <div class="input-group">
                     <label for="source">Source Station</label>
-                    <select id="source">
-                        <!-- Options populated by JS -->
-                    </select>
+                    <select id="source"></select>
                 </div>
 
                 <div class="swap-container">
@@ -33,63 +33,95 @@
 
                 <div class="input-group">
                     <label for="destination">Destination</label>
-                    <select id="destination">
-                        <!-- Options populated by JS -->
-                    </select>
+                    <select id="destination"></select>
                 </div>
 
                 <div class="input-group">
                     <label for="mode">Optimization Mode</label>
                     <select id="mode">
-                        <option value="0">Fastest Route</option>
-                        <option value="1">Min Interchange</option>
-                        <option value="2">Cheapest</option>
-                        <option value="3">Tourist Route</option>
-                        <option value="4">Crowd-Aware</option>
-                        <option value="5">A* Fastest</option>
+                        <option value="0">⚡ Fastest Route</option>
+                        <option value="1">🔄 Min Interchange</option>
+                        <option value="2">💰 Cheapest</option>
+                        <option value="3">🌟 Tourist Route</option>
+                        <option value="4">👥 Crowd-Aware</option>
+                        <option value="5">🎯 A* Fastest</option>
                     </select>
                 </div>
 
-                <button id="find-route-btn" class="primary-btn">Find Optimal Route</button>
+                <!-- Time Section -->
+                <div class="time-planner">
+                    <div class="time-toggle">
+                        <button id="btn-depart" class="toggle-btn active" data-mode="depart">Depart At</button>
+                        <button id="btn-arrive" class="toggle-btn" data-mode="arrive">Arrive By</button>
+                    </div>
+                    <div class="input-group" style="margin-top:0.75rem; margin-bottom:0;">
+                        <label id="time-label" for="journey-time">Departure Time</label>
+                        <input type="time" id="journey-time" value="08:00">
+                    </div>
+                </div>
+
+                <button id="find-route-btn" class="primary-btn">🔍 Find Optimal Route</button>
             </div>
 
+            <!-- Results Panel -->
             <div id="results-panel" class="results-panel glass-panel hidden">
                 <h3>Route Overview</h3>
                 <div class="stats-grid">
                     <div class="stat-box">
                         <span class="stat-icon">⏱️</span>
                         <div class="stat-details">
-                            <span class="stat-value" id="res-time">0 min</span>
-                            <span class="stat-label">Time</span>
+                            <span class="stat-value" id="res-time">—</span>
+                            <span class="stat-label">Duration</span>
                         </div>
                     </div>
                     <div class="stat-box">
-                        <span class="stat-icon">💵</span>
+                        <span class="stat-icon">₹</span>
                         <div class="stat-details">
-                            <span class="stat-value" id="res-fare">$0.00</span>
-                            <span class="stat-label">Fare</span>
+                            <span class="stat-value" id="res-fare">—</span>
+                            <span class="stat-label">Fare (INR)</span>
                         </div>
                     </div>
                     <div class="stat-box">
                         <span class="stat-icon">📏</span>
                         <div class="stat-details">
-                            <span class="stat-value" id="res-dist">0 km</span>
+                            <span class="stat-value" id="res-dist">—</span>
                             <span class="stat-label">Distance</span>
                         </div>
                     </div>
                     <div class="stat-box">
                         <span class="stat-icon">🔄</span>
                         <div class="stat-details">
-                            <span class="stat-value" id="res-interchanges">0</span>
+                            <span class="stat-value" id="res-interchanges">—</span>
                             <span class="stat-label">Interchanges</span>
                         </div>
                     </div>
                 </div>
 
+                <!-- Time Schedule Card -->
+                <div id="schedule-card" class="schedule-card"></div>
+
                 <h4>Journey Details</h4>
-                <ul id="route-steps" class="route-steps">
-                    <!-- Steps populated by JS -->
-                </ul>
+                <ul id="route-steps" class="route-steps"></ul>
+            </div>
+
+            <!-- Timetable Panel -->
+            <div id="timetable-panel" class="glass-panel">
+                <h3>🕐 Full Day Timetable</h3>
+                <p class="timetable-note">First train: <strong>05:30</strong> · Last train: <strong>23:30</strong> · Frequency: every <strong>10 min</strong></p>
+                <div class="timetable-scroll">
+                    <table id="timetable-table">
+                        <thead>
+                            <tr>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timetable-body">
+                            <tr><td colspan="3" style="color: var(--text-muted); text-align:center; padding: 1rem;">Plan a route to see schedule</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </aside>
 
@@ -97,21 +129,27 @@
         <main class="map-area">
             <div class="map-controls glass-panel">
                 <button id="zoom-in" title="Zoom In">+</button>
-                <button id="zoom-out" title="Zoom Out">-</button>
+                <button id="zoom-out" title="Zoom Out">−</button>
                 <button id="reset-view" title="Reset View">⟲</button>
                 <div class="time-control">
-                    <label for="time-of-day">Time:</label>
+                    <label for="time-of-day">Period:</label>
                     <select id="time-of-day">
-                        <option value="0">Off-Peak</option>
-                        <option value="1">Peak</option>
-                        <option value="2">Late Night</option>
+                        <option value="0">🟢 Off-Peak</option>
+                        <option value="1">🔴 Peak Hour</option>
+                        <option value="2">🌙 Late Night</option>
                     </select>
                 </div>
             </div>
-            
+
+            <div class="legend glass-panel">
+                <span class="legend-item"><span class="dot" style="background:var(--line-red)"></span> Red</span>
+                <span class="legend-item"><span class="dot" style="background:var(--line-blue)"></span> Blue</span>
+                <span class="legend-item"><span class="dot" style="background:var(--line-yellow)"></span> Yellow</span>
+                <span class="legend-item"><span class="dot" style="background:var(--line-green)"></span> Green</span>
+            </div>
+
             <div id="map-container" class="map-container">
                 <canvas id="metro-map"></canvas>
-                <!-- Tooltip for hover -->
                 <div id="station-tooltip" class="tooltip hidden"></div>
             </div>
         </main>
